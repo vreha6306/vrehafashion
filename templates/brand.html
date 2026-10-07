@@ -1,0 +1,123 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{{ brand.name }} | Vreha Fashion</title>
+
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+
+<body>
+
+<!-- NAVBAR -->
+<div class="announcement">
+    VREHA FASHION
+    <span>•</span>
+    WHOLESALE MEN'S WEAR
+</div>
+
+<header class="navbar">
+
+    <div class="logo">
+        <a href="/">
+            <img src="{% static 'images/logo.png' %}" alt="Vreha Fashion">
+        </a>
+    </div>
+
+    <nav class="nav-links">
+        <a href="/">Home</a>
+        <a href="/#brands">Brands</a>
+        <a href="/#about">About</a>
+        <a href="/#contact">Contact</a>
+       <a href="{% url 'cart' %}" class="cart-link">
+    🛒 Cart{% if cart_quantity %} ({{ cart_quantity }}){% endif %}
+</a>
+    </nav>
+
+</header>
+
+
+<!-- COLLECTION HEADING -->
+<section class="collection-header">
+
+    <p>VREHA FASHION</p>
+
+    <h1>{{ brand.name }} Collection</h1>
+
+</section>
+
+
+<!-- PRODUCTS -->
+<section class="products-section">
+
+    <div class="products-grid">
+
+        {% for product in brand.products.all %}
+
+        <a href="{% url 'product' product.pk %}"
+           class="product-card {% if not product.is_available %}product-unavailable{% endif %}">
+
+           <div class="product-image" style="position: relative;">
+
+    <img
+        src="{{ product.image.url }}"
+        alt="{{ product.name }}"
+        {% if not product.is_available %}
+            style="filter: grayscale(100%); opacity: 0.45;"
+        {% endif %}
+    >
+
+    {% if not product.is_available %}
+        <div
+            style="
+                position: absolute;
+                top: 50%;
+                left: 50%;
+                transform: translate(-50%, -50%);
+                background: rgba(17, 17, 17, 0.9);
+                color: #fff;
+                padding: 12px 20px;
+                font-size: 12px;
+                font-weight: 700;
+                letter-spacing: 2px;
+                white-space: nowrap;
+                z-index: 20;
+            "
+        >
+            OUT OF STOCK
+        </div>
+    {% endif %}
+
+</div>
+
+            <div class="product-info">
+
+                <h3>{{ product.name }}</h3>
+
+                {% if product.price %}
+                    <p>₹{{ product.price }}</p>
+                {% endif %}
+
+            </div>
+
+        </a>
+
+        {% empty %}
+
+        <div class="no-products">
+            <p>No products available yet.</p>
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+</section>
+
+
+</body>
+</html>

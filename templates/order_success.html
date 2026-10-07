@@ -1,0 +1,257 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Order Successful | Vreha Fashion</title>
+
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+
+<body>
+
+<!-- ANNOUNCEMENT -->
+<div class="announcement">
+    VREHA FASHION
+    <span>•</span>
+    WHOLESALE MEN'S WEAR
+</div>
+
+
+<!-- NAVBAR -->
+<header class="navbar">
+
+    <div class="logo">
+        <a href="/">
+            <img src="{% static 'images/newlogo.png' %}" alt="Vreha Fashion">
+        </a>
+    </div>
+
+    <nav class="nav-links">
+
+        <a href="/">Home</a>
+        <a href="/#brands">Brands</a>
+        <a href="/#about">About</a>
+        <a href="/#contact">Contact</a>
+
+        <a href="{% url 'cart' %}" class="cart-link">
+            🛒 Cart
+        </a>
+
+    </nav>
+
+</header>
+
+
+<!-- ORDER SUCCESS -->
+<section class="order-success-page">
+
+    <div class="order-success-box">
+
+        <!-- SUCCESS ICON -->
+        <div class="success-icon">
+            ✓
+        </div>
+
+
+        <!-- TITLE -->
+        <p class="success-small-title">
+            VREHA FASHION
+        </p>
+
+        <h1>
+            Order Placed Successfully
+        </h1>
+
+        <p class="success-message">
+            Thank you for your order.
+            Your order has been received successfully.
+        </p>
+
+
+        <!-- ORDER NUMBER -->
+        <div class="order-number">
+            Order #{{ order.id }}
+        </div>
+
+
+        <!-- CUSTOMER DETAILS -->
+        <div
+            style="
+                margin-top: 10px;
+                padding: 24px;
+                background: #f7f7f5;
+                border: 1px solid #e5e5e2;
+                text-align: left;
+            "
+        >
+
+            <h2
+                style="
+                    margin: 0 0 18px;
+                    font-family: Georgia, 'Times New Roman', serif;
+                    font-size: 22px;
+                    font-weight: 500;
+                    color: #111;
+                "
+            >
+                Order Details
+            </h2>
+
+
+            <div
+                style="
+                    display: grid;
+                    grid-template-columns: 1fr 1fr;
+                    gap: 16px 25px;
+                    font-size: 13px;
+                    color: #555;
+                "
+            >
+
+                <div>
+                    <strong style="color: #111;">Customer</strong><br>
+                    {{ order.customer_name }}
+                </div>
+
+                <div>
+                    <strong style="color: #111;">Shop / Business</strong><br>
+                    {{ order.shop_name }}
+                </div>
+
+                <div>
+                    <strong style="color: #111;">Mobile</strong><br>
+                    {{ order.phone }}
+                </div>
+
+                <div>
+                    <strong style="color: #111;">Address</strong><br>
+                    {{ order.address }}
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- ORDERED PRODUCTS -->
+        <div
+            style="
+                margin-top: 20px;
+                padding: 24px;
+                background: #fff;
+                border: 1px solid #e5e5e2;
+                text-align: left;
+            "
+        >
+
+            <h2
+                style="
+                    margin: 0 0 18px;
+                    font-family: Georgia, 'Times New Roman', serif;
+                    font-size: 22px;
+                    font-weight: 500;
+                    color: #111;
+                "
+            >
+                Ordered Products
+            </h2>
+
+
+            {% for item in order.items.all %}
+
+            <div
+                style="
+                    display: grid;
+                    grid-template-columns: 1fr auto;
+                    gap: 15px;
+                    padding: 14px 0;
+                    border-bottom: 1px solid #eeeeeb;
+                    font-size: 13px;
+                "
+            >
+
+                <div>
+
+                    <strong style="color: #111;">
+                        {{ item.product.name }}
+                    </strong>
+
+                    <div
+                        style="
+                            margin-top: 6px;
+                            color: #777;
+                            line-height: 1.6;
+                        "
+                    >
+                        Color: {{ item.color }}
+                        <br>
+                        Size: {{ item.size }}
+                        <br>
+                        Quantity: {{ item.quantity }}
+                    </div>
+
+                </div>
+
+
+                <div
+                    style="
+                        color: #111;
+                        font-weight: 600;
+                        white-space: nowrap;
+                    "
+                >
+                    ₹{{ item.price|floatformat:2 }}
+                </div>
+
+            </div>
+
+            {% endfor %}
+
+
+            <!-- TOTAL -->
+            <div
+                style="
+                    display: flex;
+                    justify-content: space-between;
+                    margin-top: 20px;
+                    padding-top: 18px;
+                    border-top: 2px solid #111;
+                    font-size: 16px;
+                    font-weight: 700;
+                    color: #111;
+                "
+            >
+
+                <span>
+                    Total
+                </span>
+
+                <span>
+                    ₹{{ order.total|floatformat:2 }}
+                </span>
+
+            </div>
+
+        </div>
+
+
+        <!-- CONTINUE SHOPPING -->
+        <a
+            href="/"
+            class="success-home-button"
+            style="margin-top: 30px;"
+        >
+            CONTINUE SHOPPING
+        </a>
+
+    </div>
+
+</section>
+
+</body>
+</html>

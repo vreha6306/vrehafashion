@@ -1,0 +1,321 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Vreha Fashion | Wholesale Men's Fashion</title>
+
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+
+</head>
+
+
+<body>
+
+
+<!-- ================= TOP ANNOUNCEMENT ================= -->
+
+<div class="announcement">
+    VREHA FASHION
+    <span>•</span>
+    WHOLESALE MEN'S WEAR
+</div>
+
+
+
+<!-- ================= NAVBAR ================= -->
+
+<header class="navbar">
+
+    <div class="logo">
+        <a href="/">
+            <img src="{% static 'images/logo.png' %}" alt="Vreha Fashion">
+        </a>
+    </div>
+
+
+    <nav class="nav-links">
+
+        <a href="/">Home</a>
+
+        <a href="#brands">Brands</a>
+
+        <a href="#about">About</a>
+
+        <a href="#contact">Contact</a>
+
+        <a href="{% url 'cart' %}" class="cart-link">
+            🛒 Cart
+        </a>
+
+    </nav>
+
+</header>
+
+<br>
+<br>
+
+
+<!-- ================= HERO ================= -->
+
+<section class="hero">
+
+    <div class="hero-overlay"></div>
+
+
+    <div class="hero-content">
+
+        <p class="hero-small">
+            VREHA FASHION
+        </p>
+
+
+        <h1>
+            Wholesale Men's
+            <br>
+            Fashion Collection
+        </h1>
+
+
+        <p class="hero-description">
+
+            Explore our collection of trusted men's wear brands
+            and discover styles made for today's retailers.
+
+        </p>
+
+
+        <a href="#brands" class="hero-button">
+            EXPLORE BRANDS
+        </a>
+
+    </div>
+
+</section>
+
+
+
+<!-- ================= BRANDS ================= -->
+
+<section class="brands-section" id="brands">
+
+
+    <div class="section-heading">
+
+        <p class="section-label">
+            OUR COLLECTION
+        </p>
+
+
+        <h2>
+            Explore Our Brands
+        </h2>
+
+
+        <span>
+            Discover our collection of trusted men's fashion brands.
+        </span>
+
+    </div>
+
+
+
+    <div class="brand-grid">
+
+        {% for brand in brands %}
+
+        <a href="{% url 'brand' brand.slug %}" class="brand-card">
+
+            <div class="brand-logo">
+
+                {% if brand.logo %}
+                    <img src="{{ brand.logo.url }}" alt="{{ brand.name }}">
+                {% endif %}
+
+            </div>
+
+            <br>
+
+            <div class="brand-info">
+                <span>Explore Collection →</span>
+            </div>
+
+        </a>
+
+        {% endfor %}
+
+    </div>
+
+</section>
+
+
+
+<!-- ================= ABOUT ================= -->
+
+<section class="about-section" id="about">
+
+
+    <div class="about-overlay"></div>
+
+
+    <div class="about-content">
+
+        <p class="section-label">
+            VREHA FASHION
+        </p>
+
+
+        <h2>
+            Your Wholesale
+            <br>
+            Fashion Partner.
+        </h2>
+
+
+        <p>
+
+            We bring together trusted men's wear brands
+            under one wholesale destination, making it easier
+            for retailers to explore collections and connect
+            with us.
+
+        </p>
+
+
+    </div>
+
+</section>
+
+
+
+<!-- ================= CONTACT ================= -->
+
+<section class="contact-section" id="contact">
+
+
+    <p class="section-label">
+        GET IN TOUCH
+    </p>
+
+
+    <h2>
+        Looking for wholesale
+        <br>
+        collections?
+    </h2>
+
+
+    <p>
+        Explore our brands and connect with Vreha Fashion
+        for product details and wholesale enquiries.
+    </p>
+
+
+    <a href="mailto:vrehafashion@gmail.com" class="contact-button">
+        WHOLESALE ENQUIRY
+    </a>
+
+</section>
+
+
+
+<!-- ================= FOOTER ================= -->
+
+<footer>
+
+
+    <div class="footer-main">
+
+
+        <div class="logo">
+
+            <img src="{% static 'images/logo.png' %}" alt="Vreha Fashion">
+
+            <p>
+                Wholesale men's fashion
+                for retailers.
+            </p>
+
+        </div>
+
+
+
+        <div class="footer-column">
+
+            <h3>
+                BRANDS
+            </h3>
+
+            <a href="#brands">Truesid</a>
+
+            <a href="#brands">I-real</a>
+
+            <a href="#brands">4 Sixty 5 Jeans</a>
+
+            <a href="#brands">Millardo Trousers</a>
+
+            <a href="#brands">NBA Jeans</a>
+
+        </div>
+
+
+
+        <div class="footer-column">
+
+            <h3>
+                COLLECTIONS
+            </h3>
+
+            <a href="#brands">T-Shirts</a>
+
+            <a href="#brands">Shirts</a>
+
+            <a href="#brands">Jeans</a>
+
+            <a href="#brands">Trousers</a>
+
+        </div>
+
+
+
+        <div class="footer-column">
+
+            <h3>
+                CONTACT
+            </h3>
+
+            <a href="#contact">
+                Wholesale Enquiry
+            </a>
+
+            <a href="#contact">
+                Contact Us
+            </a>
+
+        </div>
+
+
+    </div>
+
+
+</footer>
+
+
+
+<div class="copyright">
+
+    © 2026 Vreha Fashion.
+    All Rights Reserved.
+
+</div>
+
+
+
+</body>
+
+</html>

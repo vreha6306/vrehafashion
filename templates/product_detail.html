@@ -1,0 +1,640 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{{ product.name }} | Vreha Fashion</title>
+
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+
+<body>
+
+<!-- NAVBAR -->
+<div class="announcement">
+    VREHA FASHION
+    <span>•</span>
+    WHOLESALE MEN'S WEAR
+</div>
+
+<header class="navbar">
+
+    <div class="logo">
+        <a href="/">
+            <img src="{% static 'images/logo.png' %}" alt="Vreha Fashion">
+        </a>
+    </div>
+
+    <nav class="nav-links">
+        <a href="/">Home</a>
+        <a href="/#brands">Brands</a>
+        <a href="/#about">About</a>
+        <a href="/#contact">Contact</a>
+        <a href="{% url 'cart' %}" class="cart-link">
+    🛒 Cart{% if cart_quantity %} ({{ cart_quantity }}){% endif %}
+</a>
+    </nav>
+
+</header>
+
+
+<!-- PRODUCT DETAIL -->
+
+<section class="product-detail-section">
+
+    <a href="{% url 'brand' product.brand.slug %}" class="back-button">
+        ← Back to {{ product.brand.name }}
+    </a>
+
+    <div class="product-detail-container">
+
+        <!-- PRODUCT IMAGE -->
+
+        <div class="product-detail-image-box">
+
+            {% if product.images.exists %}
+
+                <button
+                    type="button"
+                    class="slider-arrow slider-prev"
+                    onclick="previousImage()"
+                >
+                    &#8592;
+                </button>
+
+            {% endif %}
+
+
+            <img
+                id="mainProductImage"
+                src="{{ product.image.url }}"
+                alt="{{ product.name }}"
+                class="product-detail-image {% if not product.is_available %}product-detail-unavailable-image{% endif %}"
+                onclick="openImage()"
+            >
+
+
+            {% if product.images.exists %}
+
+                <button
+                    type="button"
+                    class="slider-arrow slider-next"
+                    onclick="nextImage()"
+                >
+                    &#8594;
+                </button>
+
+            {% endif %}
+
+            {% if not product.is_available %}
+    <div
+        class="product-detail-out-of-stock"
+        style="
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(17, 17, 17, 0.9);
+            color: #fff;
+            padding: 13px 22px;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            white-space: nowrap;
+            z-index: 20;
+        "
+    >
+        OUT OF STOCK
+    </div>
+{% endif %}
+
+        </div>
+
+
+        <!-- PRODUCT INFORMATION -->
+
+        <div class="product-detail-info">
+
+            <p class="product-brand">
+                {{ product.brand.name }}
+            </p>
+
+            <h1>{{ product.name }}</h1>
+
+            {% if product.price %}
+                <p class="product-detail-price">
+                    ₹{{ product.price }}
+                </p>
+            {% endif %}
+
+            {% if not product.is_available %}
+                <div class="product-unavailable-message">
+                    OUT OF STOCK
+                </div>
+            {% endif %}
+
+            {% if product.description %}
+                <p class="product-description">
+                    {{ product.description }}
+                </p>
+            {% endif %}
+
+
+            <!-- COLOR OPTIONS -->
+
+            <div class="color-section">
+
+                <h3>Available Colors</h3>
+
+                <br>
+
+                <div class="color-options">
+
+                    {% for color in product.colors.all %}
+
+                        <button
+                            type="button"
+                            class="color-button {% if not product.is_available %}unavailable-option{% endif %}"
+                            onclick="{% if product.is_available %}selectColor(this){% endif %}"
+                            {% if not product.is_available %}disabled{% endif %}
+                        >
+                            {{ color.name }}
+                        </button>
+
+                    {% empty %}
+
+                        <p>No colors available.</p>
+
+                    {% endfor %}
+
+                </div>
+
+            </div>
+
+
+            <!-- SIZE OPTIONS -->
+
+            <div class="size-section">
+
+                <h3>Available Sizes</h3>
+
+                <div class="size-options">
+
+                    {% for size in product.sizes.all %}
+
+                        <button
+                            type="button"
+                            class="size-button {% if not product.is_available %}unavailable-option{% endif %}"
+                            onclick="{% if product.is_available %}selectSize(this){% endif %}"
+                            {% if not product.is_available %}disabled{% endif %}
+                        >
+                            {{ size.name }}
+                        </button>
+
+                    {% empty %}
+
+                        <p>No sizes available.</p>
+
+                    {% endfor %}
+
+                </div>
+
+                <div id="selectedSizes" class="selected-sizes"></div>
+
+            </div>
+
+
+            <!-- CART BUTTON -->
+
+            <form
+                method="POST"
+                action="{% url 'add_to_cart' product.pk %}"
+                id="addToCartForm"
+                onsubmit="{% if product.is_available %}prepareCartData(){% else %}return false;{% endif %}"
+            >
+
+                {% csrf_token %}
+
+                <input
+                    type="hidden"
+                    name="cart_data"
+                    id="cartData"
+                >
+
+                <button
+                    type="submit"
+                    class="add-cart-button {% if not product.is_available %}add-cart-unavailable{% endif %}"
+                    {% if not product.is_available %}disabled{% endif %}
+                >
+                    {% if product.is_available %}
+                        Add to Cart
+                    {% else %}
+                        Out of Stock
+                    {% endif %}
+                </button>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- IMAGE LIGHTBOX -->
+
+<div id="imageLightbox" class="image-lightbox">
+
+    <button
+        class="lightbox-close"
+        onclick="closeImage()"
+    >
+        &times;
+    </button>
+
+    <img
+        src="{{ product.image.url }}"
+        alt="{{ product.name }}"
+        class="lightbox-image"
+    >
+
+</div>
+
+
+<script>
+
+const productImages = [
+    "{{ product.image.url }}"
+    {% for image in product.images.all %}
+        , "{{ image.image.url }}"
+    {% endfor %}
+];
+
+let currentImage = 0;
+
+
+/* IMAGE SLIDER */
+
+function showImage(index) {
+
+    currentImage = index;
+
+    document.getElementById("mainProductImage").src =
+        productImages[currentImage];
+}
+
+
+function nextImage() {
+
+    currentImage++;
+
+    if (currentImage >= productImages.length) {
+        currentImage = 0;
+    }
+
+    showImage(currentImage);
+}
+
+
+function previousImage() {
+
+    currentImage--;
+
+    if (currentImage < 0) {
+        currentImage = productImages.length - 1;
+    }
+
+    showImage(currentImage);
+}
+
+
+/* HIDE ARROWS IF ONLY ONE IMAGE */
+
+function updateArrows() {
+
+    const arrows = document.querySelectorAll(".slider-arrow");
+
+    if (productImages.length <= 1) {
+
+        arrows.forEach(function(arrow) {
+            arrow.style.display = "none";
+        });
+
+    } else {
+
+        arrows.forEach(function(arrow) {
+            arrow.style.display = "flex";
+        });
+
+    }
+}
+
+updateArrows();
+
+
+/* LIGHTBOX */
+
+function openImage() {
+
+    document
+        .getElementById("imageLightbox")
+        .classList.add("active");
+}
+
+
+function closeImage() {
+
+    document
+        .getElementById("imageLightbox")
+        .classList.remove("active");
+}
+
+
+/* COLOR + SIZE SELECTION */
+
+function selectColor(button) {
+
+    button.classList.toggle("selected");
+
+    updateSelectedRows();
+}
+
+
+function selectSize(button) {
+
+    button.classList.toggle("selected");
+
+    updateSelectedRows();
+}
+
+
+function updateSelectedRows() {
+
+    const selectedSizes = [];
+
+    document
+        .querySelectorAll(".size-button.selected")
+        .forEach(function(button) {
+
+            selectedSizes.push(
+                button.textContent.trim()
+            );
+
+        });
+
+
+    const selectedColors = [];
+
+    document
+        .querySelectorAll(".color-button.selected")
+        .forEach(function(button) {
+
+            selectedColors.push(
+                button.textContent.trim()
+            );
+
+        });
+
+
+    const selectedRows =
+        document.getElementById("selectedSizes");
+
+    selectedRows.innerHTML = "";
+
+
+    selectedColors.forEach(function(color) {
+
+        selectedSizes.forEach(function(size) {
+
+            const row =
+                document.createElement("div");
+
+            row.className =
+                "selected-size-row";
+
+            row.setAttribute(
+                "data-color",
+                color
+            );
+
+            row.setAttribute(
+                "data-size",
+                size
+            );
+
+
+            row.innerHTML = `
+                <span class="selected-row-color">
+                    ${color}
+                </span>
+
+                <span class="selected-row-size">
+                    ${size}
+                </span>
+
+                <div class="size-quantity-box">
+
+                    <button
+                        type="button"
+                        onclick="changeSizeQuantity(this, -1)"
+                    >
+                        −
+                    </button>
+
+                    <span>1</span>
+
+                    <button
+                        type="button"
+                        onclick="changeSizeQuantity(this, 1)"
+                    >
+                        +
+                    </button>
+
+                </div>
+            `;
+
+
+            selectedRows.appendChild(row);
+
+        });
+
+    });
+
+}
+
+
+function changeSizeQuantity(button, change) {
+
+    const quantityText =
+        button.parentElement.querySelector("span");
+
+    let quantity =
+        parseInt(quantityText.textContent);
+
+    quantity += change;
+
+
+    if (quantity < 1) {
+        quantity = 1;
+    }
+
+
+    quantityText.textContent =
+        quantity;
+}
+
+
+/* PREPARE CART DATA */
+
+function prepareCartData() {
+
+    const rows =
+        document.querySelectorAll(
+            ".selected-size-row"
+        );
+
+    const cartData = [];
+
+
+    rows.forEach(function(row) {
+
+        const color =
+            row.getAttribute("data-color");
+
+        const size =
+            row.getAttribute("data-size");
+
+        const quantity =
+            parseInt(
+                row
+                    .querySelector(
+                        ".size-quantity-box span"
+                    )
+                    .textContent
+            );
+
+
+        cartData.push({
+
+            color: color,
+
+            size: size,
+
+            quantity: quantity
+
+        });
+
+    });
+
+
+    document.getElementById("cartData").value =
+        JSON.stringify(cartData);
+
+}
+
+
+/* CART POPUP */
+
+function showCartPopup() {
+
+    document
+        .getElementById("cartPopup")
+        .classList.add("active");
+
+}
+
+
+function closeCartPopup() {
+
+    document
+        .getElementById("cartPopup")
+        .classList.remove("active");
+
+}
+
+
+function goToCart() {
+
+    window.location.href =
+        "{% url 'cart' %}";
+
+}
+
+
+document.addEventListener(
+    "DOMContentLoaded",
+    function() {
+
+        const urlParams =
+            new URLSearchParams(
+                window.location.search
+            );
+
+        if (urlParams.get("added") === "1") {
+
+            showCartPopup();
+
+        }
+
+    }
+);
+
+</script>
+
+
+<!-- ADD TO CART POPUP -->
+
+<div id="cartPopup" class="cart-popup">
+
+    <div class="cart-popup-box">
+
+        <button
+            type="button"
+            class="cart-popup-close"
+            onclick="closeCartPopup()"
+        >
+            &times;
+        </button>
+
+        <div class="cart-popup-check">
+            ✓
+        </div>
+
+        <h2>Added to Cart</h2>
+
+        <p>
+            Product has been added to your cart.
+        </p>
+
+        <div class="cart-popup-actions">
+
+            <button
+                type="button"
+                class="cart-popup-go"
+                onclick="goToCart()"
+            >
+                GO TO CART
+            </button>
+
+            <button
+                type="button"
+                class="cart-popup-done"
+                onclick="closeCartPopup()"
+            >
+                DONE
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+</body>
+</html>

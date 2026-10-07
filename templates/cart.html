@@ -1,0 +1,481 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Cart | Vreha Fashion</title>
+
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+
+    <style>
+        /* EMPTY CART OVERRIDE */
+        .empty-cart-message.cart-empty-visible {
+            display: block;
+            position: relative;
+            left: auto;
+            top: auto;
+            transform: none;
+            width: 500px;
+            max-width: 90%;
+            margin: 20px auto 0;
+            box-sizing: border-box;
+        }
+
+        /* UNAVAILABLE CART ITEM */
+
+        .cart-item.cart-item-unavailable {
+            background: #eeeeeb;
+            opacity: 0.72;
+        }
+
+        .cart-item-unavailable .cart-item-image {
+            position: relative;
+        }
+
+        .cart-item-unavailable .cart-item-image img {
+            filter: grayscale(100%);
+            opacity: 0.45;
+        }
+
+        .cart-item-unavailable .cart-item-info h3,
+        .cart-item-unavailable .cart-item-info p,
+        .cart-item-unavailable .cart-item-price {
+            color: #888;
+        }
+
+        .cart-out-of-stock {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+
+            background: rgba(17, 17, 17, 0.9);
+            color: #fff;
+
+            padding: 8px 12px;
+
+            font-size: 9px;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+
+            white-space: nowrap;
+            z-index: 2;
+        }
+
+        .cart-unavailable-text {
+            display: inline-block;
+            margin-top: 5px;
+
+            color: #777;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+        }
+
+        .cart-item-unavailable .cart-item-quantity {
+            opacity: 0.45;
+            pointer-events: none;
+        }
+
+        .cart-item-unavailable .cart-item-quantity button {
+            cursor: not-allowed;
+        }
+
+        /* PLACE ORDER DISABLED */
+
+        .place-order-button.order-disabled {
+            background: #999;
+            color: #fff;
+            cursor: not-allowed;
+            opacity: 0.75;
+        }
+
+        .place-order-button.order-disabled:hover {
+            background: #999;
+        }
+
+        .order-warning {
+            margin-top: 18px;
+            padding: 12px 14px;
+            background: #f0f0ee;
+            border-left: 3px solid #777;
+
+            color: #666;
+            font-size: 12px;
+            line-height: 1.5;
+        }
+    </style>
+
+</head>
+
+<body>
+
+<!-- ANNOUNCEMENT -->
+<div class="announcement">
+    VREHA FASHION
+    <span>•</span>
+    WHOLESALE MEN'S WEAR
+</div>
+
+
+<!-- NAVBAR -->
+<header class="navbar">
+
+    <div class="logo">
+        <a href="/">
+            <img src="{% static 'images/newlogo.png' %}" alt="Vreha Fashion">
+        </a>
+    </div>
+
+    <nav class="nav-links">
+        <a href="/">Home</a>
+        <a href="/#brands">Brands</a>
+        <a href="/#about">About</a>
+        <a href="/#contact">Contact</a>
+
+        <a href="{% url 'cart' %}" class="cart-link">
+    🛒 Cart{% if cart_quantity %} ({{ cart_quantity }}){% endif %}
+</a>
+    </nav>
+
+</header>
+
+
+<!-- CART PAGE -->
+<section class="cart-page">
+
+    <div class="cart-header">
+        <p>VREHA FASHION</p>
+        <h1>Your Cart</h1>
+    </div>
+
+
+    {% if cart_items %}
+
+    <!-- CART CONTENT -->
+    <div class="cart-container">
+
+        <!-- CART ITEMS -->
+        <div class="cart-items">
+
+            {% for item in cart_items %}
+
+            <div class="cart-item {% if not item.product.is_available %}cart-item-unavailable{% endif %}">
+
+                <div class="cart-item-image">
+
+                    <img
+                        src="{{ item.product.image.url }}"
+                        alt="{{ item.product.name }}"
+                    >
+
+                    {% if not item.product.is_available %}
+                        <div class="cart-out-of-stock">
+                            OUT OF STOCK
+                        </div>
+                    {% endif %}
+
+                </div>
+
+
+                <div class="cart-item-info">
+
+                    <h3>{{ item.product.name }}</h3>
+
+                    <p>Color: {{ item.color }}</p>
+                    <p>Size: {{ item.size }}</p>
+
+                    {% if not item.product.is_available %}
+                        <span class="cart-unavailable-text">
+                            OUT OF STOCK
+                        </span>
+                    {% endif %}
+
+
+                    <div class="cart-item-quantity">
+
+                        <form
+                            method="POST"
+                            action="{% url 'update_cart_quantity' item.pk %}"
+                        >
+                            {% csrf_token %}
+
+                            <input
+                                type="hidden"
+                                name="action"
+                                value="decrease"
+                            >
+
+                            <button
+                                type="submit"
+                                {% if not item.product.is_available %}disabled{% endif %}
+                            >
+                                −
+                            </button>
+
+                        </form>
+
+
+                        <span>{{ item.quantity }}</span>
+
+
+                        <form
+                            method="POST"
+                            action="{% url 'update_cart_quantity' item.pk %}"
+                        >
+                            {% csrf_token %}
+
+                            <input
+                                type="hidden"
+                                name="action"
+                                value="increase"
+                            >
+
+                            <button
+                                type="submit"
+                                {% if not item.product.is_available %}disabled{% endif %}
+                            >
+                                +
+                            </button>
+
+                        </form>
+
+                    </div>
+
+                </div>
+
+
+                <div class="cart-item-price">
+                    ₹{{ item.product.price }}
+                </div>
+
+
+                <a
+                    href="{% url 'remove_from_cart' item.pk %}"
+                    class="cart-remove"
+                    aria-label="Remove item"
+                >
+                    🗑
+                </a>
+
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+
+        <!-- ORDER SUMMARY -->
+        <div class="cart-summary">
+
+            <h2>Order Summary</h2>
+
+            <div class="cart-summary-row">
+                <span>Total Items</span>
+                <span>{{ total_items }}</span>
+            </div>
+
+            <div class="cart-summary-row">
+                <span>Total Quantity</span>
+                <span>{{ total_quantity }}</span>
+            </div>
+
+            <div class="cart-summary-row">
+                <span>Total</span>
+                <span>₹{{ total }}</span>
+            </div>
+
+
+            {% if has_unavailable_items %}
+
+                <div class="order-warning">
+                    One or more products in your cart are currently
+                    <strong>OUT OF STOCK</strong>.
+                    Remove unavailable products before placing your order.
+                </div>
+
+                <button
+                    type="button"
+                    class="place-order-button order-disabled"
+                    disabled
+                >
+                    PLACE ORDER
+                </button>
+
+            {% else %}
+
+                <button
+                    type="button"
+                    class="place-order-button"
+                    onclick="openOrderPopup()"
+                >
+                    Place Order
+                </button>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+
+    <!-- ORDER DETAILS POPUP -->
+    <div id="orderPopup" class="order-popup">
+
+        <div class="order-popup-box">
+
+            <button
+                type="button"
+                class="order-popup-close"
+                onclick="closeOrderPopup()"
+            >
+                &times;
+            </button>
+
+            <h2>Complete Your Order</h2>
+
+            <p class="order-popup-subtitle">
+                Please enter your details to place the order.
+            </p>
+
+
+            <!-- ORDER FORM -->
+            <form
+                method="POST"
+                action="{% url 'place_order' %}"
+                class="order-form"
+            >
+
+                {% csrf_token %}
+
+
+                <div class="order-form-field">
+
+                    <label>Your Name</label>
+
+                    <input
+                        type="text"
+                        name="customer_name"
+                        placeholder="Enter your name"
+                        required
+                    >
+
+                </div>
+
+
+                <div class="order-form-field">
+
+                    <label>Shop / Business Name</label>
+
+                    <input
+                        type="text"
+                        name="shop_name"
+                        placeholder="Enter shop or business name"
+                        required
+                    >
+
+                </div>
+
+
+                <div class="order-form-field">
+
+                    <label>Mobile Number</label>
+
+                    <input
+                        type="tel"
+                        name="phone"
+                        placeholder="Enter mobile number"
+                        required
+                    >
+
+                </div>
+
+
+                <div class="order-form-field">
+
+                    <label>Address / Location</label>
+
+                    <textarea
+                        name="address"
+                        placeholder="Enter address or location"
+                        required
+                    ></textarea>
+
+                </div>
+
+
+                <div class="order-popup-actions">
+
+                    <button
+                        type="button"
+                        class="order-cancel-button"
+                        onclick="closeOrderPopup()"
+                    >
+                        CANCEL
+                    </button>
+
+                    <button
+                        type="submit"
+                        class="order-confirm-button"
+                    >
+                        PLACE ORDER
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+    {% else %}
+
+    <!-- EMPTY CART -->
+    <div class="empty-cart-message cart-empty-visible">
+
+        <h2>Your Cart Is Empty</h2>
+
+        <p>
+            There are no products in your cart yet.
+        </p>
+
+        <a href="/" class="continue-shopping-button">
+            Continue Shopping
+        </a>
+
+    </div>
+
+    {% endif %}
+
+</section>
+
+
+<script>
+
+function openOrderPopup() {
+
+    document
+        .getElementById("orderPopup")
+        .classList.add("active");
+
+}
+
+
+function closeOrderPopup() {
+
+    document
+        .getElementById("orderPopup")
+        .classList.remove("active");
+
+}
+
+</script>
+
+
+</body>
+</html>
